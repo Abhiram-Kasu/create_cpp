@@ -55,7 +55,46 @@ let get_str = function
 let ( /@ ) left right =
   Filename.concat left right
 
+type command = { str: string; description: string; }
+let run_command command =
+match Sys.command command.str with
+| 0 -> Ok ()
+| x -> Error x
 
+let fill_file file data =
+  let stream = open_out file in
+  Out_channel.output_string stream data;
+  close_out stream
+
+let build_cmake_file_content op =
+  let standard =
+    match op.version with
+    | Cpp26 -> 26
+    | Cpp23 -> 23
+    | Cpp20 -> 20
+    | Cpp17 -> 17
+    | Cpp14 -> 14
+    | Cpp11 -> 11
+  in
+  Printf.sprintf
+    {|cmake_minimum_required(VERSION 3.30)
+project(%s LANGUAGES CXX)
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_CXX_STANDARD %d)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_executable(${PROJECT_NAME} src/main.cpp)
+|}
+    (Filename.basename op.name) standard
+let main_cpp_file_content =
+  {|
+    #include <print>
+    auto main() -> int {
+      std::println("Hello World");
+    }
+    |}
 let () =
   let args = Sys.argv in
   let _options =
@@ -85,6 +124,25 @@ base_folder
 ;cmake_file
 ;build_folder
 ;gitignore] in
-  List.iter create all_files
+  List.iter create all_files;
+  fill_file (get_str src_file) main_cpp_file_content;
+  fill_file (get_str cmake_file) (build_cmake_file_content _options);
+  Sys.chdir (get_str base_folder);
+  let commands_to_run = [{ str = "cmake -S . -B build -G Ninja"; description = "CMake generation"}; { str = "cmake --build build"; description= "Build" }; { str = "ln -s build/compile_commands.json compile_commands.json"; description = "symlink for compile_commands.json"}] in
+  match List.find_map (fun command ->
+    match run_command command with
+    | Ok _ -> None
+    | Error e -> Some (command, e)
+  ) commands_to_run with
+  | Some (command, error) ->
+      fatal ("Command: " ^ command.description ^
+             " failed with non-zero exit code of: " ^ string_of_int error)
+  | None -> ()
+
+
+
+
+
+
 
   end

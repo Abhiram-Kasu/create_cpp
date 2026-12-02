@@ -5,22 +5,16 @@
 (generate_opam_files true)
 
 (source
- (github username/reponame))
+ (github Abhiram-Kasu/create_cpp))
 
-(authors "Author Name <author@example.com>")
+(authors "Abhiram Kasu <abhiram.kasu@gmail.com>")
 
-(maintainers "Maintainer Name <maintainer@example.com>")
-
-(license LICENSE)
-
-(documentation https://url/to/documentation)
+(maintainers "Abhiram Kasu <abhiram.kasu@gmail.com>")
 
 (package
  (name create_cpp)
- (synopsis "A short synopsis")
- (description "A longer description")
+ (synopsis "Create a C++ project with CMake")
+ (description "Generate a C++ starter project, configure it with CMake, and build it with Ninja.")
  (depends ocaml)
  (tags
-  ("add topics" "to describe" your project)))
-
-; See the complete stanza docs at https://dune.readthedocs.io/en/stable/reference/dune-project/index.html
+  ("cpp" "cmake" "ninja")))
