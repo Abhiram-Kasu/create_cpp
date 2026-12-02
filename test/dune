@@ -1,3 +1,4 @@
 (test
  (name test_create_cpp)
- (libraries create_cpp))
+ (libraries unix)
+ (action (run %{test} %{exe:../bin/main.exe})))
